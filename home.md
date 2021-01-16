@@ -98,7 +98,7 @@ setTone(uint8_t l_type, uint16_t l_freq, uint8_t r_type, uint16_t r_freq){
     // low/highpass have Qfactor = 0.707, low/highshelf have Gain -5dB
 ```
 
-The filter type and the nominal frequency can be selected for each channel. High and low pass filters have a quality factor of 0.707, high and lowshelf a gain of -5dB.  The filter effect can be evaluated graphically here: [](https://www.earlevel.com/main/2013/10/13/biquad-calculator-v2/)
+The filter type and the nominal frequency can be selected for each channel. High and low pass filters have a quality factor of 0.707, high and lowshelf a gain of -5dB.  The filter effect can be evaluated graphically [here:] (https://www.earlevel.com/main/2013/10/13/biquad-calculator-v2/)
 
 ![lowpass](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/lowpass.png)
 
