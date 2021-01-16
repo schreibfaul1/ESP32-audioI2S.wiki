@@ -245,7 +245,7 @@ void audio_eof_speech(const char *info)
 
 
 
-**void audio_id3image** mp3 files can contain pictures. Here the pointer to the current mp3 file, the position of the beginning of the picture and the size is transmitted
+**audio_id3image** mp3 files can contain pictures. Here the pointer to the current mp3 file, the position of the beginning of the picture and the size is transmitted
 
 ```c++
 void audio_id3image(File& file, const size_t pos, const size_t size)
