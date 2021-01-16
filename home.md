@@ -129,7 +129,6 @@ void tcr10s(){  // Timer all 10 seconds
     if(i==2) {
         log_i("no filter");
         audio.setTone(0, 0, 0, 0);
-        log_i("setTone 0,0,0,0");
         i = 0;
     }
     return;
