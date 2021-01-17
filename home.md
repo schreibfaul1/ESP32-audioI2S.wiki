@@ -431,6 +431,6 @@ and the schematic:
 
 ### Who wants to build a simple internet radio
 
-There are displays for the Raspberry Pi with a resolution of 480x320 pixels and an SPI bus. These are particularly suitable,  [radio folder](https://github.com/schreibfaul1/ESP32-audioI2S/tree/master/examples/Simple%20WiFI%20Radio)
+There are displays for the Raspberry Pi with a resolution of 480x320 pixels and an SPI bus. These are particularly suitable, see the [radio folder](https://github.com/schreibfaul1/ESP32-audioI2S/tree/master/examples/Simple%20WiFI%20Radio)
 
 ![Simple_WiFi_Radio](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/examples/Simple%20WiFI%20Radio/Simple_WiFi_Radio_1.jpg)
