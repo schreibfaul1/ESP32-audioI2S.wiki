@@ -139,8 +139,6 @@ void tcr10s(){  // Timer all 10 seconds
 
 ### The server requires access data
 
-> audio_info: Server: Apache/2.4.41 (Ubuntu)
-
 > audio_info: authentification failed, wrong credentials?
 
 The name and password can be transferred when the destination is called, use:
