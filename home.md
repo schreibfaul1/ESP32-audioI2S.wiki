@@ -21,7 +21,7 @@ connecttoFS(SPIFFS, "wobble.mp3");
 Basically all 16 bit DACs that have the pins DIN, BLCK and LRC. The PCM1502A delivers good results. Most GPIOs can be used
 
 ```c++
-setPinout(uint8_t BCLK, uint8_t LRC, uint8_t DOUT, int8_t DIN); 
+setPinout(uint8_t BCLK, uint8_t LRC, uint8_t DOUT); 
 ```
 
 Also ESP32-A1S can be used; the library https://github.com/Yveaux/AC101  can be integrated for this purpose. See the examples folder  https://github.com/schreibfaul1/ESP32-audioI2S/tree/master/examples/ESP32-A1S
