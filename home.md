@@ -313,7 +313,90 @@ Sometimes you want to play an audio file in a loop.
 bool setFileLoop(true);
 ```
 
+### A simple project to receive a radio station
 
+Here is a simple program example, you need an ESP32 developer board and an external DAC (e.g. PCM5102A)
+
+```c++
+#include "Arduino.h"
+#include "WiFi.h"
+#include "Audio.h"
+
+#define I2S_DOUT      26  // connect to DAC pin DIN
+#define I2S_BCLK      27  // connect to DAC pin BCK
+#define I2S_LRC       25  // connect to DAC pin LCK
+
+Audio audio;
+
+const char* ssid =     "SSID";
+const char* password = "password";
+
+void setup() {
+    Serial.begin(115200);
+    WiFi.begin(ssid, password);
+    while (WiFi.status() != WL_CONNECTED) delay(1500);
+    audio.setPinout(I2S_BCLK, I2S_LRC, I2S_DOUT);
+    audio.connecttohost("http://s1.knixx.fm/dein_webradio_64.aac"); //  128k mp3
+}
+
+void loop() {
+    audio.loop();
+}
+
+void audio_info(const char *info){
+    Serial.print("info        "); Serial.println(info);
+}
+```
+
+The output in the serial monitor:
+
+>rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+>configsip: 0, SPIWP:0xee
+>clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+>mode:DIO, clock div:1
+>load:0x3fff0018,len:4
+>load:0x3fff001c,len:1216
+>ho 0 tail 12 room 4
+>load:0x40078000,len:10944
+>load:0x40080400,len:6388
+>entry 0x400806b4
+>info        PSRAM not found, inputBufferSize = 6399 bytes
+>info        buffers freed, free Heap: 228148 bytes
+>info        Connect to new host: "http://s1.knixx.fm/dein_webradio_64.aac"
+>info        Connect to "s1.knixx.fm" on port 80, extension "/dein_webradio_64.aac"
+>info        Connected to server
+>info        Server: nginx/1.14.2
+>info        audio/aac seen.
+>info        format is aac
+>info        AACDecoder has been initialized, free Heap: 199916 bytes
+>info        chunked data transfer
+>info        Connection: close
+>info        ice-audio-info: channels=2;samplerate=44100;bitrate=64
+>info        icy-description: Wir spielen Musik von den 60ern bis Heute! Und immer um halb aktuelle Country-Music.
+>info        icy-genre: variety,pop,oldies,country
+>info        icy-name: knixx.fm - Dein Webradio. / 64 kbp/s aac+
+>info        icy-pub: 1
+>info        icy-url: https://knixx.fm
+>info        Cache-Control: no-cache, no-store
+>info        Access-Control-Allow-Origin: *
+>info        Access-Control-Allow-Headers: Origin, Accept, X-Requested-With, Content-Type
+>info        Access-Control-Allow-Methods: GET, OPTIONS, HEAD
+>info        Expires: Mon, 26 Jul 1997 05:00:00 GMT
+>info        X-Frame-Options: SAMEORIGIN
+>info        X-Content-Type-Options: nosniff
+>info        Switch to DATA, bitrate is 64000, metaint is 4096
+>info        inputbuffer is being filled
+>info        StreamTitle="Michael Bolton - Soul Provider -- 1989"
+>info        stream ready
+>info        buffer filled in 7 ms
+>info        syncword found at pos 0
+>info        AAC Channels=1
+>info        AAC SampleRate=22050
+>info        AAC BitsPerSample=16
+>info        AAC Bitrate=64000
+>info        StreamTitle="Symbol - The Most Beautiful Girl In The World -- 1994"
+
+And building it on a breadboard
 
 ### Who wants to build an internet radio
 
