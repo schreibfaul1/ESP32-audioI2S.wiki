@@ -13,7 +13,9 @@ connecttoSD("click.mp3");
 connecttoFS(SD, "/wave_test/Wav_868kb.wav");
 connecttoFS(SPIFFS, "wobble.mp3");
 ```
-
+Stations can be received up to 320Kbit/s. A good connection is a prerequisite for this. Many, but not every, station that runs smoothly in the VLC player works on the ESP32 without dropouts. Shortly before the input buffer is empty, this message appears in the serial monitor
+`Info slow stream, dropouts are possible`
+If the connection is lost, the library tries to re-establish the connection.
 
 
 ***
