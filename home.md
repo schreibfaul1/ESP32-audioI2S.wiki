@@ -16,6 +16,8 @@ connecttoFS(SPIFFS, "wobble.mp3");
 
 
 
+***
+
 ### Which external DACs can be used?
 
 Basically all 16 bit DACs that have the pins DIN, BLCK and LRC. The PCM5102A delivers good results. Most GPIOs can be used
@@ -33,6 +35,8 @@ i2s_mclk_pin_select(const uint8_t pin)
 
 
 
+***
+
 ### Is it also possible without an external DAC?
 
 If the 8-bit sound is enough, you can do that. Changes in the constructor:
@@ -46,6 +50,8 @@ see https://github.com/schreibfaul1/ESP32-audioI2S/discussions/95
 
 
 
+***
+
 ### Can the Arduino IDE be used?
 
 Yes, the library can be downloaded as a zip file. The installation in the Arduino IDE runs via the library manager
@@ -57,6 +63,8 @@ Tip: Use the partition scheme 'Huge App' so that there is enough memory for your
 ![Arduino IDE Partition Scheme](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/Partition%20Scheme.png)
 
 
+
+***
 
 ### What about PSRAM?
 
@@ -74,6 +82,8 @@ with PSRAM, inputBufferSize is about 29KBytes
 
 
 
+***
+
 ### How to adjust the balance and volume?
 
 Internally, the volume is divided into 64 steps. With setVolume () the volume is set in 22 steps. Internally, the 22 steps are assigned to the 64 volume steps via a table. This creates a logarithmic curve. The balance attenuates the left or right channel (values between -16 ...16).
@@ -84,6 +94,8 @@ setVolume(21);  // max loudness
 ```
 
 
+
+***
 
 ### How To Change Bass And Treble?
 
@@ -137,6 +149,8 @@ void tcr10s(){  // Timer all 10 seconds
 
 
 
+***
+
 ### The server requires access data
 
 > audio_info: authentification failed, wrong credentials?
@@ -148,6 +162,8 @@ connecttohost("http://xxxx", "name", "password");
 ```
 
 
+
+***
 
 ### What audio events are there?
 
@@ -265,6 +281,8 @@ void audio_id3image(File& file, const size_t pos, const size_t size)
 
 
 
+***
+
 ### What else is there?
 
 There are other useful functions for building MP3 players, for example
@@ -313,6 +331,8 @@ Sometimes you want to play an audio file in a loop.
 bool setFileLoop(true);
 ```
 
+***
+
 ### A simple project to receive a radio station
 
 Here is a simple program example, you need an ESP32 developer board and an external DAC (e.g. PCM5102A)
@@ -336,7 +356,7 @@ void setup() {
     WiFi.begin(ssid, password);
     while (WiFi.status() != WL_CONNECTED) delay(1500);
     audio.setPinout(I2S_BCLK, I2S_LRC, I2S_DOUT);
-    audio.connecttohost("http://s1.knixx.fm/dein_webradio_64.aac"); //  128k mp3
+    audio.connecttohost("http://s1.knixx.fm/dein_webradio_64.aac"); // 64 kbp/s aac+
 }
 
 void loop() {
@@ -350,6 +370,7 @@ void audio_info(const char *info){
 
 The output in the serial monitor:
 
+>```
 >rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
 >configsip: 0, SPIWP:0xee
 >clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
@@ -395,10 +416,20 @@ The output in the serial monitor:
 >info        AAC BitsPerSample=16
 >info        AAC Bitrate=64000
 >info        StreamTitle="Symbol - The Most Beautiful Girl In The World -- 1994"
+>```
+>
 
-And building it on a breadboard
+And building it on a breadboard:
 
-### Who wants to build an internet radio
+![Simple_Project](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/minimal.JPG)
+
+and the schematic:
+
+![Simple_Project Schematic](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/ESP32_I2S_PCM5102A_ONLY.JPG)
+
+***
+
+### Who wants to build a simple internet radio
 
 There are displays for the Raspberry Pi with a resolution of 480x320 pixels and an SPI bus. These are particularly suitable,  [radio folder](https://github.com/schreibfaul1/ESP32-audioI2S/tree/master/examples/Simple%20WiFI%20Radio)
 
