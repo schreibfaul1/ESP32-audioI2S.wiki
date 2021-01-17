@@ -18,7 +18,7 @@ connecttoFS(SPIFFS, "wobble.mp3");
 
 ### Which external DACs can be used?
 
-Basically all 16 bit DACs that have the pins DIN, BLCK and LRC. The PCM1502A delivers good results. Most GPIOs can be used
+Basically all 16 bit DACs that have the pins DIN, BLCK and LRC. The PCM5102A delivers good results. Most GPIOs can be used
 
 ```c++
 setPinout(uint8_t BCLK, uint8_t LRC, uint8_t DOUT); 
