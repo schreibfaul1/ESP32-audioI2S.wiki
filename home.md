@@ -335,7 +335,7 @@ bool setFileLoop(true);
 
 ***
 
-### A simple project to receive a radio station
+### A simple project to receive a webstream
 
 Here is a simple program example, you need an ESP32 developer board and an external DAC (e.g. PCM5102A)
 
@@ -421,11 +421,11 @@ The output in the serial monitor:
 >```
 >
 
-And building it on a breadboard:
+building it on a breadboard:
 
 ![Simple_Project](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/minimal.JPG)
 
-and the schematic:
+the schematic:
 
 ![Simple_Project Schematic](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/ESP32_I2S_PCM5102A_ONLY.JPG)
 
