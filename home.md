@@ -116,7 +116,7 @@ The filter type and the nominal frequency can be selected for each channel. High
 
 ![lowpass](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/lowpass.png)
 
-Example code, changes every 10s between lowshelf (2KHz), highshelf (2KHz) and no filter
+Example code, changes every 10s between lowpass (2KHz), highpass (2KHz) and no filter
 
 ```c++
 Ticker ticker;
@@ -131,13 +131,13 @@ void setup(){
 void tcr10s(){  // Timer all 10 seconds
     static uint8_t i = 0;
     if(i==0) {
-       log_i("lowshelf 2KHz");
-       audio.setTone(2, 2000, 2, 2000);
+       log_i("lowpass");
+       audio.setTone(0, 2000, 0, 2000);
        i++; return;
     }
     if(i==1) {
-        log_i("highshelf 2KHz");
-        audio.setTone(3, 2000, 3, 2000);
+        log_i("highpass");
+        audio.setTone(1, 2000, 1, 2000);
         i++; return;
     }
     if(i==2) {
