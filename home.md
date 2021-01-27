@@ -337,6 +337,7 @@ In some projects there is only one audio amplifier or speaker. Then it makes sen
 ```c++
 void forceMono(true);  // change stereo to mono
 void forceMono(false); // default stereo will be played
+```
 
 ***
 
