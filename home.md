@@ -332,6 +332,11 @@ Sometimes you want to play an audio file in a loop.
 ```c++
 bool setFileLoop(true);
 ```
+In some projects there is only one audio amplifier or speaker. Then it makes sense to convert the stereo signal into a mono signal. With **forceMono(true);** the mean value is calculated from the signal of both channels and placed on the left and right channel.
+
+```c++
+void forceMono(true);  // change stereo to mono
+void forceMono(false); // default stereo will be played
 
 ***
 
