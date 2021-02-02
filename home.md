@@ -41,13 +41,7 @@ i2s_mclk_pin_select(const uint8_t pin)
 
 ### Is it also possible without an external DAC?
 
-If the 8-bit sound is enough, you can do that. Changes in the constructor:
-
-```c++
-m_i2s_config.mode                 = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX | I2S_MODE_DAC_BUILT_IN );
-m_i2s_config.communication_format = (i2s_comm_format_t)(I2S_COMM_FORMAT_I2S_MSB);
-```
-
+If the 8-bit sound is enough, you can do that,
 see https://github.com/schreibfaul1/ESP32-audioI2S/discussions/95
 
 
