@@ -41,10 +41,18 @@ i2s_mclk_pin_select(const uint8_t pin)
 
 ### Is it also possible without an external DAC?
 
-If the 8-bit sound is enough, you can do that,
-see https://github.com/schreibfaul1/ESP32-audioI2S/discussions/95
-
-
+If the 8-bit sound is enough, you can do that.
+```c++
+...
+Audio audio;
+...
+void setup() {
+...
+    audio.setInternalDAC(true);
+...
+}
+```
+The analog audio signal is then on GPIO25 and GPIO 26.
 
 ***
 
