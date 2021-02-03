@@ -52,7 +52,7 @@ void setup() {
 ...
 }
 ```
-The analog audio signal is then on GPIO25 and GPIO 26.
+The analog audio signal is then on GPIO 25 and GPIO 26.
 
 ***
 
