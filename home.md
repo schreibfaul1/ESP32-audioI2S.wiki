@@ -34,7 +34,11 @@ MCLK is required in certain cases (only support GPIO0/GPIO1/GPIO3).
 ```c++
 i2s_mclk_pin_select(const uint8_t pin)
 ```
+For DACs such as the PT8211, you can switch from the I2S standard to the Japanese (Least Significant Bit Justified) format. For this there is the command setI2SCommFMT_LSB(true) which has to be executed before activating the I2S interface (i.e. before connectTo ...)
 
+```c++
+setI2SCommFMT_LSB(true)
+```
 
 
 ***
