@@ -333,6 +333,8 @@ The output in the serial monitor
 
 ![Audio Duration](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/Audio%20Duration.png)
 
+This works with local files (SD, FFat, SD_MMC, SPIFFS) and with web files in wav or mp3 format. The times are not calculated for AAC encoded (m4a) files.
+
 Sometimes you want to play an audio file in a loop.  
 **setFileLoop()** the position is determined internally after the audio header. At the end of the file there is a jump to the audio start position
 
