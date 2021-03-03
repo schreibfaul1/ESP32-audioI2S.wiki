@@ -89,6 +89,8 @@ with PSRAM, inputBufferSize is about 29KBytes
 
 8000 or 30000 bytes are allocated, part of which is used internally to avoid copying the audio data during operation
 
+The decoders automatically detect whether PSRAM is available. If so, the buffers are created in PSRAM, leaving more space for your own projects
+
 
 
 ***
