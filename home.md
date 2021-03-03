@@ -16,7 +16,7 @@ connecttoFS(SPIFFS, "wobble.mp3");
 Stations can be received up to 320Kbit/s. A good connection is a prerequisite for this. Many, but not every, station that runs smoothly in the VLC player works on the ESP32 without dropouts. Shortly before the input buffer is empty, this message appears in the serial monitor 
 `slow stream, dropouts are possible` 
 If the connection is lost, the library tries to re-establish the connection.
-Tip: the AAC decoder supports SBR (Spectral Band Replication). To do this, 'AAC_ENABLE_SBR' can be activated in 'aac_decoder.h'. However, another ~ 60KB are required in RAM.
+Tip: the AAC decoder supports SBR (Spectral Band Replication). To do this, 'AAC_ENABLE_SBR' can be activated in 'aac_decoder.h'. However, another ~ 60KB are required in RAM. If PSRAM is available, the memory for SBR is automatically allocated to PSRAM.
 
 
 ***
