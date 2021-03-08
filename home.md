@@ -110,53 +110,16 @@ setVolume(21);  // max loudness
 
 ### How To Change Bass And Treble?
 
-Yes, that is possible. There are built-in IIR filters.
+Yes, that is possible. There are built-in IIR filters to simulate a 3 band equalizer.
 
 ```c++
-setTone(uint8_t l_type, uint16_t l_freq, uint8_t r_type, uint16_t r_freq){
-    // see https://www.earlevel.com/main/2013/10/13/biquad-calculator-v2/
-    // l_ left channel, r_ right channel
-    // type: 0- lowpass, 1- highpass, 2 - lowshelf, 3 - highshelf
-    // freq: frequency in Hz (between 10....samlerate/2), freq =0 - no filter
-    // low/highpass have Qfactor = 0.707, low/highshelf have Gain -5dB
+setTone(int8_t gainLowPass, int8_t gainBandPass, int8_t gainHighPass){
+    // values can be between -40 ... +6 (dB)
 ```
-
-The filter type and the nominal frequency can be selected for each channel. High and low pass filters have a quality factor of 0.707, high and lowshelf a gain of -5dB.  The filter effect can be evaluated graphically [here:](https://www.earlevel.com/main/2013/10/13/biquad-calculator-v2/)
+SetTone (0, 0, 0) is the default setting. 
+If you want to go deeper into the rabbit hole, take a look at the routine IIR_calculateCoefficients (int8_t G0, int8_t G1, int8_t G2). The limit frequencies are specified there. The filter formulas I used can be find here: https://www.earlevel.com/main/2013/10/13/biquad-calculator-v2/ : The filter effect can be evaluated graphically [here:](https://www.earlevel.com/main/2013/10/13/biquad-calculator-v2/)
 
 ![lowpass](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/lowpass.png)
-
-Example code, changes every 10s between lowpass (2KHz), highpass (2KHz) and no filter
-
-```c++
-Ticker ticker;
-
-void setup(){
-    ...
-  ticker.attach(10, tcr10s);
-    ...
-}
-
-
-void tcr10s(){  // Timer all 10 seconds
-    static uint8_t i = 0;
-    if(i==0) {
-       log_i("lowpass");
-       audio.setTone(0, 2000, 0, 2000);
-       i++; return;
-    }
-    if(i==1) {
-        log_i("highpass");
-        audio.setTone(1, 2000, 1, 2000);
-        i++; return;
-    }
-    if(i==2) {
-        log_i("no filter");
-        audio.setTone(0, 0, 0, 0);
-        i = 0;
-    }
-    return;
-}
-```
 
 
 
