@@ -117,7 +117,7 @@ setTone(int8_t gainLowPass, int8_t gainBandPass, int8_t gainHighPass){
     // values can be between -40 ... +6 (dB)
 ```
 SetTone (0, 0, 0) is the default setting. 
-If you want to go deeper into the rabbit hole, take a look at the routine IIR_calculateCoefficients (int8_t G0, int8_t G1, int8_t G2). The limit frequencies are specified there. The filter formulas I used can be find here: https://www.earlevel.com/main/2013/10/13/biquad-calculator-v2/ : The filter effect can be evaluated graphically [here:](https://www.earlevel.com/main/2013/10/13/biquad-calculator-v2/)
+If you want to go deeper into the rabbit hole, take a look at the routine IIR_calculateCoefficients (int8_t G0, int8_t G1, int8_t G2). The limit frequencies are specified there. The filter formulas I used can be find here: https://www.earlevel.com/main/2012/11/26/biquad-c-source-code/  The filter effect can be evaluated graphically [here:](https://www.earlevel.com/main/2013/10/13/biquad-calculator-v2/)
 
 ![lowpass](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/lowpass.png)
 
