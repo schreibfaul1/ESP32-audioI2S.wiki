@@ -244,10 +244,37 @@ void audio_eof_speech(const char *info)
 
 
 
-**audio_id3image** mp3 files can contain pictures. Here the pointer to the current mp3 file, the position of the beginning of the picture and the size is transmitted
+**audio_id3image** mp3 files can contain pictures. Here the pointer to the current mp3 file, the position of the beginning of the picture and the size is transmitted. In the example, the cover image is extracted and written to SD.
 
 ```c++
-void audio_id3image(File& file, const size_t pos, const size_t size)
+void audio_id3image(File& file, const size_t pos, const size_t size) { // cover image
+  Serial.printf("id3image found at pos: %u, length: %u\n", pos, size);
+  uint8_t buf[1024];
+  file.seek(pos + 1); // skip 1 byte encoding
+  char mimeType[255]; // mime-type (null terminated)
+  for (uint8_t i = 0u; i < 255; i++) {
+      mimeType[i] = file.read();
+      if (uint8_t(mimeType[i]) == 0) break;
+  }
+  Serial.printf("MineType: %s\n", mimeType);
+  uint8_t imageType = file.read(); // image type (1 Byte)
+  Serial.printf("ImageType: %d\n", imageType);
+  for (uint8_t i = 0u; i < 255; i++) { // description (null terminated)
+    buf[i] = file.read();
+    if (uint8_t(buf[i]) == 0) break;
+  }
+  // raw image data
+  File coverFile = SD.open("/cover.jpg", FILE_WRITE);
+  size_t len = size;
+  while(len) {
+      uint16_t bytesRead = file.read(buf, sizeof(buf));
+      if(len >= bytesRead) len -= bytesRead;
+      else {bytesRead = len; len = 0;}
+      coverFile.write( buf, bytesRead);
+  }
+  Serial.print("Cover file written\n");
+  coverFile.close();
+}
 ```
 
 
