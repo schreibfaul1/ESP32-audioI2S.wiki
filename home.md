@@ -2,13 +2,12 @@
 
 ### What is this?
 
-The library enables decoding of MP3 and AAC compression and plays 8bit or 16bit wav files. The audio data can come from the Internet, SD card or SPIFFS. Many radio stations can be heard. Playlists are unpacked and a connection to the (first) URL is established, formats are * .pls, * .m3u and * .asx. SSL connections are possible. Google's TTS can be used.
+The library enables decoding of MP3 and AAC compression and plays 8bit or 16bit wav files. The audio data can come from the Internet, SD card or SPIFFS. Many radio stations can be heard. Playlists are unpacked and a connection to the (first) URL is established, formats are * .pls, * .m3u and * .asx. SSL connections are possible.
 
 Examples:
 
 ```c++
 connecttohost("http://online.rockarsenal.ru:8000/rockarsenal_aacplus");
-connecttospeech("Wenn die Hunde schlafen, kann der Wolf gut Schafe stehlen.", "de");
 connecttoSD("click.mp3");
 connecttoFS(SD, "/wave_test/Wav_868kb.wav");
 connecttoFS(SPIFFS, "wobble.mp3");
@@ -234,13 +233,6 @@ void audio_icyurl(const char *info)
 void audio_lasthost(const char *info)
 ```
 
-
-
-**audio_end_of_speech** is called after the voice transmission ends [using *connecttospeech(...)*]
-
-```c++
-void audio_eof_speech(const char *info)
-```
 
 
 
