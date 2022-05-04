@@ -277,6 +277,14 @@ void audio_id3image(File& file, const size_t pos, const size_t size) { // cover 
 
 There are other useful functions for building MP3 players, for example
 
+**setConnectionTimeout()** In some cases it can make sense to change the threshold value for establishing a connection. By default, 250ms are set for unencrypted connections and 2700ms for SSL connections.
+```c++
+uint16_t timeout_ms = 300;
+uint16_t timeout_ms_ssl = 3000;
+audio.setConnectionTimeout(timeout_ms, timeout_ms_ssl);
+````
+
+
 **getAudioFileDuration()**  Indicates the expected length of an audio file in seconds. With a constant bit rate, CBR, the value is exact, with a variable bit rate, VBR, the duration is estimated based on the first 100 mp3 frames and can therefore deviate slightly from the actual playback time
 
 ```c++
