@@ -93,7 +93,8 @@ The decoders automatically detect whether PSRAM is available. If so, the buffers
 
 ### How to adjust the balance and volume?
 
-Internally, the volume is divided into 64 steps. With setVolume () the volume is set in 22 steps. Internally, the 22 steps are assigned to the 64 volume steps via a table. This creates a logarithmic curve. The balance attenuates the left or right channel (values between -16 ...16).
+Internally, the volume is divided into 64 steps. With setVolume() the volume is set to 22 steps by default. Internally, the 22 steps are assigned to the 64 volume steps via a table. This creates a logarithmic curve. This is the ideal solution for buttons or touchpads. Manche externen Geräte (z.B. AC101, ES8388 ...) require a larger range of values. The default maximum (21) can be overwritten with ``setVolumeSteps(uint8_t steps)``. In this way, value ranges can be redefined, e.g. (0...63) or (0...99).
+The balance attenuates the left or right channel (values between -16 ...16).
 
 ```c++
 setBalance(-16); // mutes the left channel
@@ -439,4 +440,4 @@ the schematic:
 
 There are displays for the Raspberry Pi with a resolution of 480x320 pixels and an SPI bus. These are particularly suitable, see the [radio folder](https://github.com/schreibfaul1/ESP32-audioI2S/tree/master/examples/Simple%20WiFI%20Radio)
 
-![Simple_WiFi_Radio](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/examples/Simple%20WiFI%20Radio/Simple_WiFi_Radio_1.jpg)
+![Simple_WiFi_Radio](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/examples/Simple_WiFi_Radio/Simple_WiFi_Radio_4.jpg)
