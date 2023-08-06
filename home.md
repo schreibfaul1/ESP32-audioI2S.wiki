@@ -100,7 +100,9 @@ The balance attenuates the left or right channel (values between -16 ...16).
 setBalance(-16); // mutes the left channel
 setVolume(21);  // max loudness
 ```
-
+The volume control stages are not linear, but follow a logarithmic control characteristic to cover a large dynamic range with linear adjustment.
+To achieve this, two different curves are implemented. Curve 0 follows a quadratic curve, curve 1 a logarithmic curve. Which curve is chosen depends on personal preference and the hardware used.
+Call:  `setVolume(uint8_t vol, uint8_t curve);`
 
 
 ***
