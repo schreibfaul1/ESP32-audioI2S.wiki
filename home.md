@@ -271,8 +271,21 @@ void audio_id3image(File& file, const size_t pos, const size_t size) { // cover 
   coverFile.close();
 }
 ```
+**audio_oggimage** OGG can contain embedded images in the comment header. If these are larger than an OggS frame, the image is fragmented and embedded in further OggS frames. The image data is always Base64 encoded.
 
+![OGG METADATABLOCKPICTURE](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/Ogg_Metadatapicture.png)
 
+```c++
+void audio_oggimage(File& audiofile, std::vector<uint32_t> vec){ //OGG blockpicture
+    log_i("oggimage:..  " ANSI_ESC_GREEN "---------------------------------------------------------------------------");
+    log_i("oggimage:..  " ANSI_ESC_GREEN "ogg metadata blockpicture found:");
+    for(int i = 0; i < vec.size(); i += 2) {
+        log_i("oggimage:..  " ANSI_ESC_GREEN "segment %02i, pos %07i, len %05i", i / 2, vec[i], vec[i + 1]);
+    }
+    log_i("oggimage:..  " ANSI_ESC_GREEN "---------------------------------------------------------------------------");
+}
+
+````
 
 ***
 
