@@ -353,6 +353,10 @@ void forceMono(true);  // change stereo to mono
 void forceMono(false); // default stereo will be played
 ```
 
+**setAudioTaskCore(uint8_t coreID)**
+The audio task takes the data from the buffer, decodes it and feeds the I2S. On the other hand, the audio.loop() fills the buffer, takes care of the entire control, processes all 'non' audio-relevant data, such as the metadata, and generates the events. For good performance, the audio task should not run on the core of the Arduino loop task. By default, the audio task runs on core 0, but can be changed here.
+
+
 ***
 
 ### A simple project to receive a webstream
