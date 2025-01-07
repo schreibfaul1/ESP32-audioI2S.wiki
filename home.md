@@ -42,21 +42,6 @@ setI2SCommFMT_LSB(true);
 
 
 ***
-
-### Is it also possible without an external DAC?
-
-If the 8-bit sound is enough, you can do that.
-```c++
-...
-Audio audio(true, I2S_DAC_CHANNEL_BOTH_EN);
-...
-```
-I2S_DAC_CHANNEL_RIGHT_EN    /*!< Enable I2S built-in DAC right channel, maps to DAC channel 1 on GPIO25*/
-I2S_DAC_CHANNEL_LEFT_EN     /*!< Enable I2S built-in DAC left  channel, maps to DAC channel 2 on GPIO26*/
-I2S_DAC_CHANNEL_BOTH_EN     /*!< Enable both of the I2S built-in DAC channels.*/
-
-***
-
 ### Can the Arduino IDE be used?
 
 Yes, the library can be downloaded as a zip file. The installation in the Arduino IDE runs via the library manager
