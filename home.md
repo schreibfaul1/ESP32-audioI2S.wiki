@@ -352,11 +352,6 @@ The output in the serial monitor
 
 This works with local files (SD, FFat, SD_MMC, SPIFFS) and with web files in wav or mp3 format. The current time for AAC-coded files (m4a) cannot be precisely determined and is therefore estimated using the mean value of the bit rate.
 
-Sometimes you want to play an audio file in a loop.  
-**setFileLoop()** the position is determined internally after the audio header. At the end of the file there is a jump to the audio start position
-
-```c++
-bool setFileLoop(true);
 ```
 In some projects there is only one audio amplifier or speaker. Then it makes sense to convert the stereo signal into a mono signal. With **forceMono(true);** the mean value is calculated from the signal of both channels and placed on the left and right channel.
 
