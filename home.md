@@ -271,9 +271,9 @@ void audio_oggimage(File& audiofile, std::vector<uint32_t> vec){ //OGG blockpict
 }
 
 ````
-**audio_process_i2s** I2S is used to decouple the audio signal and pass it on to external devices.  If continueI2S is true, the signal is written to the I2S DMA. But you can also manipulate a signal. The example shows how an audio stream is accompanied by a sine tone.
+**audio_process_i2s** I2S is used to decouple the audio signal and pass it on to external devices. The sample rate is always 48KHz, stereo, 16bps, even if the source is (8KHz, 8bps, mono). This means that an I2S Bluetooth transmitter can be connected directly. If continueI2S is true, the signal is written to the I2S DMA. But you can also manipulate a signal. The example shows how an audio stream is accompanied by a sine tone.
 ````c++
-void audio_process_i2s(int16_t* outBuff, uint16_t validSamples, uint8_t bitsPerSample, uint8_t channels, bool *continueI2S){
+void audio_process_i2s(int16_t* outBuff, int32_t validSamples, bool *continueI2S){
 
     int16_t sineWaveTable[44] = {
          0,   3743,   7377,  10793,  14082,  17136,  19848,  22113,  23825,  24908,
