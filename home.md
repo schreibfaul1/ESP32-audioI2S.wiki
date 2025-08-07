@@ -58,19 +58,7 @@ Tip: Use the partition scheme 'Huge App' so that there is enough memory for your
 
 ### What about PSRAM?
 
-If available, PSRAM can be used. PSRAM is recognized automatically. The input buffer is then automatically relocated and enlarged.
-
-without PSRAM, inputBufferSize is about 6.25KBytes
-
-![without PSRAM](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/without%20PSRAM.png)
-
-with PSRAM, inputBufferSize is about 29KBytes
-
-![with PSRAM](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/with%20PSRAM.png)
-
-8000 or 30000 bytes are allocated, part of which is used internally to avoid copying the audio data during operation
-
-The decoders automatically detect whether PSRAM is available. If so, the buffers are created in PSRAM, leaving more space for your own projects
+PSRAM is required to bridge short interruptions. Approximately 1 MB is required.
 
 
 
