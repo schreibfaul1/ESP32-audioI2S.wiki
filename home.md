@@ -8,7 +8,6 @@ Examples:
 
 ```c++
 connecttohost("http://online.rockarsenal.ru:8000/rockarsenal_aacplus");
-connecttoSD("click.mp3");
 connecttoFS(SD, "/wave_test/Wav_868kb.wav");
 connecttoFS(SPIFFS, "wobble.mp3");
 ```
@@ -22,17 +21,13 @@ Tip: the AAC decoder supports SBR (Spectral Band Replication). To do this, 'AAC_
 
 ### Which external DACs can be used?
 
-Basically all 16 bit DACs that have the pins DIN, BLCK and LRC. The PCM5102A delivers good results. Most GPIOs can be used
+Basically all 16 bit DACs that have the pins DIN, BLCK and LRC. The PCM5102A delivers good results. Most GPIOs can be used.
+There are devices with I2S inputs that only accept 48 kHz. In this case, `#define SR_48K` can be activated in audio.h.
+Here are some examples for DACs that are controlled via I2C: https://github.com/schreibfaul1/ESP32-audioI2S/tree/master/examples 
 
 ```c++
 setPinout(uint8_t BCLK, uint8_t LRC, uint8_t DOUT); 
 ```
-
-Also ESP32-A1S can be used; the library https://github.com/Yveaux/AC101  can be integrated for this purpose. See the examples folder  https://github.com/schreibfaul1/ESP32-audioI2S/tree/master/examples/ESP32-A1S
-MCLK is required in certain cases (only support GPIO0/GPIO1/GPIO3).
-
-```c++
-i2s_mclk_pin_select(const uint8_t pin);
 ```
 For DACs such as the PT8211, you can switch from the I2S standard to the Japanese (Least Significant Bit Justified) format. For this there is the command setI2SCommFMT_LSB(true) which has to be executed before activating the I2S interface (i.e. before connectTo ...)
 
@@ -44,7 +39,8 @@ setI2SCommFMT_LSB(true);
 ***
 ### Can the Arduino IDE be used?
 
-Yes, the library can be downloaded as a zip file. The installation in the Arduino IDE runs via the library manager
+Yes, the library can be downloaded as a zip file. Unzip the file and copy the src folder next to your *.ino file. (`#include "src/audio.h"`)
+ 
 
 ![Arduino IDE Library](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/Arduino%20Library.png)
 
