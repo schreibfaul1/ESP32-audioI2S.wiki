@@ -109,151 +109,48 @@ connecttohost("http://xxxx", "name", "password");
 
 ### What audio events are there?
 
-The events are weakly integrated by the compiler. This means they can, but do not have to be used.
+The CallBack function must be activated in order to log the events:
+The "Functional Callback" integrated in C++ is used for this purpose.
+`audio_info_callback` is assigned a self-defined function, for example: `Audio::audio_info_callback = my_audio_info;`
 
-
-
-**audio_info** outputs the current status, suitable for debugging and troubleshooting
-
-```c++
-void audio_info(const char *info)
-```
-
-
-
-**audio_id3data** many mp3 files contain information about artists, albums or bands. The data is read from the file and can be used further via this event
-
-```c++
-void audio_id3data(const char *info)
-```
-
-
-
-**audio_eof_mp3** is called after the end of an audio file. * info contains the file name. With this event it is possible to create playlists
-
-```c++
-void audio_eof_mp3(const char *info)
-```
-
-Playlist example:
-
-```c++
-void audio_eof_mp3(const char *info){  //end of file
-    Serial.print("audio_info: "); Serial.println(info);
-    static int i=0;
-    if(i==0) audio.connecttoSD("/wave_test/If_I_Had_a_Chicken.mp3");
-    if(i==1) audio.connecttoSD("/wave_test/test_8bit_stereo.wav");
-    if(i==2) audio.connecttoSD("/wave_test/test_16bit_mono.wav");
-    i++;
-    if(i==3) i=0;
+````c++
+void my_audio_info(Audio::msg_t m) {
+    ...
+    ...
 }
-```
+````
+m.e contains the event type as `event_t' (uint8_t),
+m.msg contains the message as `const char*`
 
 
-
-**audio_eof_stream** the same as audio_eof_mp3 for podcasts or files transferred from the server
-
-```c++
-void audio_eof_stream(const char *info)
-```
-
-
-
-**audio_showstation** many radio stations provide their names at the beginning of the connection. This can be used in your own applications
-
-```c++
-void audio_showstation(const char *info)
-```
-
+* _evt_info_ General information
+* _evt_name_ The name of a RadioStation from the HTTP response header
+* _evt_streamtitle_ This is the content of the metadata
+* _evt_eof_ Called at the end of a file
+* _evt_lasthost_ Is the URL of the last successfully connected host
+* _evt_icyurl_ Is the URL that was received in the HTTP response header
+* _evt_icylogo_ Is the URL of a logo transmitted by a radio station
+* _evt_id3data_ Data from audio file header
+* _evt_image_  An embedded image was found
+* _evt_icydescription_ Sometimes transmittet by a radio station
+* _evt_bitrate_ Read from response header
+* _evt_lyrics_ Lyrics text, is called up at the specified time 
+* _evt_log_ Logs within this library, log_v ... log_e
 
 
-**audio_showstreamtitle** if the radio station transmits information about the artist, music track ... in its metadata, this event is called
-
-```c++
-void audio_showstreamtitle(const char *info)
-```
-
-
-
-**audio_bitrate** returns the current bit rate as text
-
-```c++
-void audio_bitrate(const char *info)
-```
-
-
-
-**audio_commercial** commercials are often played at the beginning of the broadcast (and during the program). Info contains the expected duration of the advertisement. So the sound can be switched off for the time being
-
-```c++
-void audio_commercial(const char *info)
-```
-
-
-
-**audio_icyurl** if the station has a homepage this is called here
-
-```c++
-void audio_icyurl(const char *info)
-```
-
-
-
-**audio_lasthost** the URL that is called via connecttohost does not have to be the current URL. Sometimes it is redirected to another URL that can be read out here.
-
-```c++
-void audio_lasthost(const char *info)
-```
-
-
-
-
-**audio_id3image** mp3 files can contain pictures. Here the pointer to the current mp3 file, the position of the beginning of the picture and the size is transmitted. In the example, the cover image is extracted and written to SD.
-
-```c++
-void audio_id3image(File& file, const size_t pos, const size_t size) { // cover image
-  Serial.printf("id3image found at pos: %u, length: %u\n", pos, size);
-  uint8_t buf[1024];
-  file.seek(pos + 1); // skip 1 byte encoding
-  char mimeType[255]; // mime-type (null terminated)
-  for (uint8_t i = 0u; i < 255; i++) {
-      mimeType[i] = file.read();
-      if (uint8_t(mimeType[i]) == 0) break;
-  }
-  Serial.printf("MineType: %s\n", mimeType);
-  uint8_t imageType = file.read(); // image type (1 Byte)
-  Serial.printf("ImageType: %d\n", imageType);
-  for (uint8_t i = 0u; i < 255; i++) { // description (null terminated)
-    buf[i] = file.read();
-    if (uint8_t(buf[i]) == 0) break;
-  }
-  // raw image data
-  File coverFile = SD.open("/cover.jpg", FILE_WRITE);
-  size_t len = size;
-  while(len) {
-      uint16_t bytesRead = file.read(buf, sizeof(buf));
-      if(len >= bytesRead) len -= bytesRead;
-      else {bytesRead = len; len = 0;}
-      coverFile.write( buf, bytesRead);
-  }
-  Serial.print("Cover file written\n");
-  coverFile.close();
-}
-```
-**audio_oggimage** OGG can contain embedded images in the comment header. If these are larger than an OggS frame, the image is fragmented and embedded in further OggS frames. The image data is always Base64 encoded.
+**evt_image in ogg** OGG can contain embedded images in the comment header. If these are larger than an OggS frame, the image is fragmented and embedded in further OggS frames. The image data is always Base64 encoded.
 
 ![OGG METADATABLOCKPICTURE](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/Ogg_Metadatapicture.png)
 
 ```c++
-void audio_oggimage(File& audiofile, std::vector<uint32_t> vec){ //OGG blockpicture
-    log_i("oggimage:..  " ANSI_ESC_GREEN "---------------------------------------------------------------------------");
-    log_i("oggimage:..  " ANSI_ESC_GREEN "ogg metadata blockpicture found:");
-    for(int i = 0; i < vec.size(); i += 2) {
-        log_i("oggimage:..  " ANSI_ESC_GREEN "segment %02i, pos %07i, len %05i", i / 2, vec[i], vec[i + 1]);
+void my_audio_info(Audio::msg_t m) {
+    switch(m.e){
+        case Audio::evt_image:
+            for(int i = 0; i < m.vec.size(); i += 2){
+                Serial.printf("CoverImage:  " ANSI_ESC_GREEN "segment %02i, pos %08lu, len %08lu\n", i / 2, m.vec[i], m.vec[i + 1]);}
+             break;
     }
-    log_i("oggimage:..  " ANSI_ESC_GREEN "---------------------------------------------------------------------------");
 }
-
 ````
 **audio_process_i2s** is used to decouple the audio signal and pass it on to external devices. The sample rate is always 48KHz, stereo, 16bps, even if the source is (8KHz, 8bps, mono). This means that an Bluetooth device can be connected without skaling. If continueI2S is true, the signal is written to the I2S DMA. But you can also manipulate a signal. The example shows how an audio stream is accompanied by a sine tone.
 ````c++
