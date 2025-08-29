@@ -119,8 +119,9 @@ void my_audio_info(Audio::msg_t m) {
     ...
 }
 ````
-m.e contains the event type as `event_t' (uint8_t),
-m.msg contains the message as `const char*`
+m.e contains the event type as `event_t' (uint8_t)`, <br>
+m.msg contains the message as `const char*`, <br>
+m.arg1 contains the value as `ìnt32_t`, e.g. msg is `SampleRate (Hz): 48000` then arg1 is `48000`
 
 
 * _evt_info_ General information
@@ -192,16 +193,18 @@ uint16_t timeout_ms = 300;
 uint16_t timeout_ms_ssl = 3000;
 audio.setConnectionTimeout(timeout_ms, timeout_ms_ssl);
 ````
-
+**bool setTimeOffset(int sec)** jump relatively by sec within the file
+<br>
+**bool setAudioPlayTime(uint16_t sec)** jumps to the absolute time 
+<br>
+**uint32_t stopSong();** stops the song and returns the current audio time (in seconds)
+<br>
 
 **getAudioFileDuration()**  Indicates the expected length of an audio file in seconds. With a constant bit rate, CBR, the value is exact, with a variable bit rate, VBR, the duration is estimated based on the first 100 mp3 frames and can therefore deviate slightly from the actual playback time
 
 ```c++
 uint32_t getAudioFileDuration()
 ```
-
-
-
 **getAudioCurrentTime()** returns the current playing time in seconds
 
 ```c++
@@ -226,7 +229,6 @@ void tcr1s(){
     log_i("audioTime: %i:%02d - duration: %i:%02d", (act/60), (act%60) , (afd/60), (afd%60));
 }
 ```
-
 The output in the serial monitor
 
 ![Audio Duration](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/Audio%20Duration.png)
