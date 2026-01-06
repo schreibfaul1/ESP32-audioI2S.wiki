@@ -276,6 +276,7 @@ void setup() {
 }
 
 void loop() {
+    vTaskDelay(1);
     audio.loop();
 }
 
@@ -344,9 +345,3 @@ the schematic:
 ![Simple_Project Schematic](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/ESP32_I2S_PCM5102A_ONLY.JPG)
 
 ***
-
-### Who wants to build a simple internet radio
-
-There are displays for the Raspberry Pi with a resolution of 480x320 pixels and an SPI bus. These are particularly suitable, see the [radio folder](https://github.com/schreibfaul1/ESP32-audioI2S/tree/master/examples/Simple%20WiFI%20Radio)
-
-![Simple_WiFi_Radio](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/examples/Simple_WiFi_Radio/Simple_WiFi_Radio_4.jpg)
