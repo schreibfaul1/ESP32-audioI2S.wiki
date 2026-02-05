@@ -62,32 +62,14 @@ PSRAM is required to bridge short interruptions. Approximately 1 MB is required.
 
 ### How to adjust the balance and volume?
 
-Internally, the volume is divided into 64 steps. With setVolume() the volume is set to 22 steps by default. Internally, the 22 steps are assigned to the 64 volume steps via a table. This creates a logarithmic curve. This is the ideal solution for buttons or touchpads. Manche externen Geräte (z.B. AC101, ES8388 ...) require a larger range of values. The default maximum (21) can be overwritten with ``setVolumeSteps(uint8_t steps)``. In this way, value ranges can be redefined, e.g. (0...63) or (0...99).
-The balance attenuates the left or right channel (values between -16 ...16).
+The standard range for volume is 0 ... 21. The range can be changed by setting `setVolumeSteps(uint8_t steps)` (max 255).
+Some libraries for I2C DACs such as (AC101, ES8388, etc.) expect a range of (0 to 63) or (0 to 99).
+The sound can be set with `setTone(float gainLowShelf, float gainPeakingEQ, float gainHighShelf)`.
+Lowshelf -12dB to +9dB
+PeakingEQ -12dB to +12dB
+Highshelf -12dB to +12dB
+The balance can be set with `setBalance(int8_t bal)`. The range is -16 ... 0 ... +16, where -16 lowers the left channel by 6dB and +16 lowers the right channel by 6dB.
 
-```c++
-setBalance(-16); // mutes the left channel
-setVolume(21);  // max loudness
-```
-The volume control stages are not linear, but follow a logarithmic control characteristic to cover a large dynamic range with linear adjustment.
-To achieve this, two different curves are implemented. Curve 0 follows a quadratic curve, curve 1 a logarithmic curve. Which curve is chosen depends on personal preference and the hardware used. <br>
-Call:  `setVolume(uint8_t vol, uint8_t curve);`
-![Volume Settings Dynamics](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/Volume_Settings_Dynamics.jpg)
-
-***
-
-### How To Change Bass And Treble?
-
-Yes, that is possible. There are built-in IIR filters to simulate a 3 band equalizer.
-
-```c++
-setTone(int8_t gainLowPass, int8_t gainBandPass, int8_t gainHighPass){
-    // values can be between -40 ... +6 (dB)
-```
-SetTone (0, 0, 0) is the default setting. 
-If you want to go deeper into the rabbit hole, take a look at the routine IIR_calculateCoefficients (int8_t G0, int8_t G1, int8_t G2). The limit frequencies are specified there. The filter formulas I used can be find here: https://www.earlevel.com/main/2012/11/26/biquad-c-source-code/  The filter effect can be evaluated graphically [here:](https://www.earlevel.com/main/2013/10/13/biquad-calculator-v2/)
-
-![lowpass](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/lowpass.png)
 
 
 
