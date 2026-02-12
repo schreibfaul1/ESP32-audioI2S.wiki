@@ -59,7 +59,7 @@ void loop() {
     vTaskDelay(1);
 }
 ````
-##### Example with sttic audio object and SD_MMC
+##### Example with static audio object and SD_MMC
 ````c++
 //        #-----------+      +--------------+
 //        |  SD_MMC   |      |     ESP32    |
