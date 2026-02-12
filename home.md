@@ -1,329 +1,465 @@
-# audioI2S FAQ
-
-### What is this?
-
-The library enables decoding of MP3 and AAC compression and plays 8bit or 16bit wav files. The audio data can come from the Internet, SD card or SPIFFS. Many radio stations can be heard. Playlists are unpacked and a connection to the (first) URL is established, formats are * .pls, * .m3u and * .asx. SSL connections are possible.
-
-Examples:
-
-```c++
-connecttohost("http://online.rockarsenal.ru:8000/rockarsenal_aacplus");
-connecttoFS(SD, "/wave_test/Wav_868kb.wav");
-connecttoFS(SPIFFS, "wobble.mp3");
-```
-Stations can be received up to 320Kbit/s. A good connection is a prerequisite for this. Many, but not every, station that runs smoothly in the VLC player works on the ESP32 without dropouts. Shortly before the input buffer is empty, this message appears in the serial monitor 
-`slow stream, dropouts are possible` 
-If the connection is lost, the library tries to re-establish the connection.
-Tip: the AAC decoder supports SBR (Spectral Band Replication). To do this, 'AAC_ENABLE_SBR' can be activated in 'aac_decoder.h'. However, another ~ 60KB are required in RAM. In SBR mode, PSRAM cannot be used because of the longer access time.
+# audioI2S
 
 
-***
+This library decodes the most popular audio formats such as wav, mp3, aac, m4a, opus, flac and vorbis.
+The ESP32, ESP32-S3 and ESP32-P4 can be used. PSRAM (minimum 2MB) is required. An external DAC is also required. DACs tested are PCM5102A, CS4344, PT8211 and MAX98357A. Other working I2C controlled DACS are AC101, ES8311, ES8388 and ES9083. The I2C Dacs require an additional library, which can be found in the "examples" folder.
+The audio source can be WiFi, SD, SD_MMC, SPIFFS or FFat.
+Ethernet is possible with an adapter (IP101, W5500, W32-ETH01), templates are also in the "examples" folder.
+Playlists like pls, m3u, asx, m3u8 are recognized and played.
 
-### Which external DACs can be used?
+The Arduino IDE can be used, the partition scheme _Huge APP_ is required
+VS Code with the pioarduino extension is more suitable. This means that Arduino can be compiled as a component and settings in the _menuconfig_ are possible. Recommended settings are expanding the RX buffer in lwip/TCP to increase the WiFi data throughput and lwip/set in PSRAM to increase the free heap.
 
-Basically all 16 bit DACs that have the pins DIN, BLCK and LRC. The PCM5102A delivers good results. Most GPIOs can be used.
-There are devices with I2S inputs that only accept 48 kHz. In this case, `#define SR_48K` can be activated in audio.h.
-Here are some examples for DACs that are controlled via I2C: https://github.com/schreibfaul1/ESP32-audioI2S/tree/master/examples 
-
-```c++
-setPinout(uint8_t BCLK, uint8_t LRC, uint8_t DOUT); 
-```
-```
-For DACs such as the PT8211, you can switch from the I2S standard to the Japanese (Least Significant Bit Justified) format. For this there is the command setI2SCommFMT_LSB(true) which has to be executed before activating the I2S interface (i.e. before connectTo ...)
-
-```c++
-setI2SCommFMT_LSB(true);
-```
-
-
-***
-### Can the Arduino IDE be used?
-
-Yes, the library can be downloaded as a zip file. Unzip the file and copy the src folder next to your *.ino file. (`#include "src/audio.h"`)
- 
-
-![Arduino IDE Library](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/Arduino%20Library.png)
-
-Tip: Use the partition scheme 'Huge App' so that there is enough memory for your own extensions
-
-![Arduino IDE Partition Scheme](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/Partition%20Scheme.png)
-
-
-
-***
-
-### What about PSRAM?
-
-PSRAM is required to bridge short interruptions. Approximately 1 MB is required.
-
-
-
-***
-
-### How to adjust the balance and volume?
-
-The standard range for volume is 0 ... 21. The range can be changed by setting `setVolumeSteps(uint8_t steps)` (max 255).
-Some libraries for I2C DACs such as (AC101, ES8388, etc.) expect a range of (0 to 63) or (0 to 99).
-The sound can be set with `setTone(float gainLowShelf, float gainPeakingEQ, float gainHighShelf)`.
-Lowshelf -12dB to +9dB
-PeakingEQ -12dB to +12dB
-Highshelf -12dB to +12dB
-The balance can be set with `setBalance(int8_t bal)`. The range is -16 ... 0 ... +16, where -16 lowers the left channel by 6dB and +16 lowers the right channel by 6dB.
-
-
-
-
-***
-
-### The server requires access data
-
-> audio_info: authentification failed, wrong credentials?
-
-The name and password can be transferred when the destination is called, use:
-
-```c++
-connecttohost("http://xxxx", "name", "password");
-```
-
-
-
-***
-
-### What audio events are there?
-
-The CallBack function must be activated in order to log the events:
-The "Functional Callback" integrated in C++ is used for this purpose.
-`audio_info_callback` is assigned a self-defined function, for example: `Audio::audio_info_callback = my_audio_info;`
-
+##### Example in which the audio object is created during runtime with I2S port 1
 ````c++
-void my_audio_info(Audio::msg_t m) {
-    ...
-    ...
-}
-````
-m.e contains the event type as `event_t' (uint8_t)`, <br>
-m.msg contains the message as `const char*`, <br>
-m.arg1 contains the value as `ìnt32_t`, e.g. msg is `SampleRate (Hz): 48000` then arg1 is `48000`
 
+//        #-----------+      +--------------+
+//        |  DAC      |      |     ESP32    |
+//        |       DIN +------+ DOUT         |
+//        |      BCLK +------+ BCLK         |
+//        |       LRC +------+ LRC          |
+//        |       GND +------+ GND          |
+//        |       Vcc +------+ 5V           |
+//        |       SCK +------+ GND          |
+//        +-----------+      +--------------+
 
-* _evt_info_ General information
-* _evt_name_ The name of a RadioStation from the HTTP response header
-* _evt_streamtitle_ This is the content of the metadata
-* _evt_eof_ Called at the end of a file
-* _evt_lasthost_ Is the URL of the last successfully connected host
-* _evt_icyurl_ Is the URL that was received in the HTTP response header
-* _evt_icylogo_ Is the URL of a logo transmitted by a radio station
-* _evt_id3data_ Data from audio file header
-* _evt_image_  An embedded image was found
-* _evt_icydescription_ Sometimes transmittet by a radio station
-* _evt_bitrate_ Read from response header
-* _evt_lyrics_ Lyrics text, is called up at the specified time 
-* _evt_log_ Logs within this library, log_v ... log_e
-
-
-**evt_image in ogg** OGG can contain embedded images in the comment header. If these are larger than an OggS frame, the image is fragmented and embedded in further OggS frames. The image data is always Base64 encoded.
-
-![OGG METADATABLOCKPICTURE](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/Ogg_Metadatapicture.png)
-
-```c++
-void my_audio_info(Audio::msg_t m) {
-    switch(m.e){
-        case Audio::evt_image:
-            for(int i = 0; i < m.vec.size(); i += 2){
-                Serial.printf("CoverImage:  " ANSI_ESC_GREEN "segment %02i, pos %08lu, len %08lu\n", i / 2, m.vec[i], m.vec[i + 1]);}
-             break;
-    }
-}
-````
-**audio_process_i2s** is used to decouple the audio signal and pass it on to external devices. The sample rate is always 48KHz, stereo, 16bps, even if the source is (8KHz, 8bps, mono). This means that an Bluetooth device can be connected without skaling. If continueI2S is true, the signal is written to the I2S DMA. But you can also manipulate a signal. The example shows how an audio stream is accompanied by a sine tone.
-````c++
-void audio_process_i2s(int16_t* outBuff, int32_t validSamples, bool *continueI2S){
-
-    int16_t sineWaveTable[44] = {
-         0,   3743,   7377,  10793,  14082,  17136,  19848,  22113,  23825,  24908,
-      25311,  24908,  23825,  22113,  19848,  17136,  14082,  10793,   7377,   3743,
-         0,  -3743,  -7377, -10793, -14082, -17136, -19848, -22113, -23825, -24908,
-     -25311, -24908, -23825, -22113, -19848, -17136, -14082, -10793,  -7377,  -3743
-    };
-
-    static uint8_t tabPtr = 0;
-    int16_t* sample[2]; // assume 2 channels, 16bit
-    for(int i= 0; i < validSamples; i++){
-        *(sample + 0) = outBuff + i * 2;     // channel left
-        *(sample + 1) = outBuff + i * 2 + 1; // channel right
-
-        *(*sample + 0) = (sineWaveTable[tabPtr] /50 + *(*sample + 0));
-        *(*sample + 1) = (sineWaveTable[tabPtr] /50 + *(*sample + 1));
-        tabPtr++;
-        if(tabPtr == 44) tabPtr = 0;
-    }
-   *continueI2S = true;
-}
-````
-
-
-
-***
-
-### What else is there?
-
-There are other useful functions for building MP3 players, for example
-
-**setConnectionTimeout()** In some cases it can make sense to change the threshold value for establishing a connection. By default, 250ms are set for unencrypted connections and 2700ms for SSL connections.
-```c++
-uint16_t timeout_ms = 300;
-uint16_t timeout_ms_ssl = 3000;
-audio.setConnectionTimeout(timeout_ms, timeout_ms_ssl);
-````
-**bool setTimeOffset(int sec)** jump relatively by sec within the file
-<br>
-**bool setAudioPlayTime(uint16_t sec)** jumps to the absolute time 
-<br>
-**uint32_t stopSong();** stops the song and returns the current audio time (in seconds)
-<br>
-
-**getAudioFileDuration()**  Indicates the expected length of an audio file in seconds. With a constant bit rate, CBR, the value is exact, with a variable bit rate, VBR, the duration is estimated based on the first 100 mp3 frames and can therefore deviate slightly from the actual playback time
-
-```c++
-uint32_t getAudioFileDuration()
-```
-**getAudioCurrentTime()** returns the current playing time in seconds
-
-```c++
-uint32_t getAudioCurrentTime()
-```
-
-An example program could look like this:
-
-```c++
-Ticker ticker;
-void setup()  {
-	...
-	ticker.attach(1, tcr1s);
-	...
-}
-
-void tcr1s(){
-    uint32_t act=audio.getAudioCurrentTime();
-    uint32_t afd=audio.getAudioFileDuration();
-    uint32_t pos =audio.getFilePos();
-    log_i("pos =%i", pos);
-    log_i("audioTime: %i:%02d - duration: %i:%02d", (act/60), (act%60) , (afd/60), (afd%60));
-}
-```
-The output in the serial monitor
-
-![Audio Duration](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/Audio%20Duration.png)
-
-This works with local files (SD, FFat, SD_MMC, SPIFFS) and with web files in wav or mp3 format. The current time for AAC-coded files (m4a) cannot be precisely determined and is therefore estimated using the mean value of the bit rate.
-
-```
-In some projects there is only one audio amplifier or speaker. Then it makes sense to convert the stereo signal into a mono signal. With **forceMono(true);** the mean value is calculated from the signal of both channels and placed on the left and right channel.
-
-```c++
-void forceMono(true);  // change stereo to mono
-void forceMono(false); // default stereo will be played
-```
-
-**setAudioTaskCore(uint8_t coreID)**
-The audio task takes the data from the buffer, decodes it and feeds the I2S. On the other hand, the audio.loop() fills the buffer, takes care of the entire control, processes all 'non' audio-relevant data, such as the metadata, and generates the events. For good performance, the audio task should not run on the core of the Arduino loop task. By default, the audio task runs on core 0, but can be changed here.
-
-
-***
-
-### A simple project to receive a webstream
-
-Here is a simple program example, you need an ESP32 developer board and an external DAC (e.g. PCM5102A)
-
-```c++
 #include "Arduino.h"
-#include "WiFi.h"
+#include "WiFiMulti.h"
 #include "Audio.h"
 
-#define I2S_DOUT      26  // connect to DAC pin DIN
-#define I2S_BCLK      27  // connect to DAC pin BCK
-#define I2S_LRC       25  // connect to DAC pin LCK
+#define I2S_DOUT      4
+#define I2S_BCLK      5
+#define I2S_LRC       6
 
-Audio audio;
+String ssid =     "**********";
+String password = "**********";
 
-const char* ssid =     "SSID";
-const char* password = "password";
+Audio*  audio;
+WiFiMulti wifiMulti;
+
+void my_audio_info(Audio::msg_t m) {
+    Serial.printf("%s: %s\n", m.s, m.msg);
+}
 
 void setup() {
+    audio = new Audio(1);
     Serial.begin(115200);
-    WiFi.begin(ssid, password);
+    Audio::audio_info_callback = my_audio_info;
+    Serial.print("\n\n");
+    wifiMulti.addAP(ssid.c_str(), password.c_str());
+    wifiMulti.run(); // if there are multiple access points, use the strongest one
     while (WiFi.status() != WL_CONNECTED) delay(1500);
-    audio.setPinout(I2S_BCLK, I2S_LRC, I2S_DOUT);
-    audio.connecttohost("http://s1.knixx.fm/dein_webradio_64.aac"); // 64 kbp/s aac+
+    audio->setPinout(I2S_BCLK, I2S_LRC, I2S_DOUT);
+    audio->setVolume(20); // default 0...21
+    audio->connecttohost("http://bcast.vigormultimedia.com:8888/sjcomplflac");
 }
 
 void loop() {
+    audio->loop();
     vTaskDelay(1);
+}
+````
+##### Example with sttic audio object and SD_MMC
+````c++
+//        #-----------+      +--------------+
+//        |  SD_MMC   |      |     ESP32    |
+//        |        D0 +------+ D0           |
+//        |       CLK +------+ CLK          |
+//        |       CMD +------+ CMD          |
+//        |       GND +------+ GND          |
+//        |       Vcc +------+ 3.3V         |
+//        +-----------+      +--------------+
+
+#include "Arduino.h"
+#include "Audio.h"
+
+#define I2S_DOUT      9
+#define I2S_BCLK      3
+#define I2S_LRC       1
+#define SD_MMC_D0    11
+#define SD_MMC_CLK   13
+#define SD_MMC_CMD   14
+
+Audio audio;
+
+void my_audio_info(Audio::msg_t m) {
+    Serial.printf("%s: %s\n", m.s, m.msg);
+}
+
+void setup() {
+    Serial.begin(115200);
+    Audio::audio_info_callback = my_audio_info;
+    pinMode(SD_MMC_D0, INPUT_PULLUP);
+    SD_MMC.setPins(SD_MMC_CLK, SD_MMC_CMD, SD_MMC_D0);
+    SD_MMC.begin("/sdcard", true);
+    audio.setPinout(I2S_BCLK, I2S_LRC, I2S_DOUT);
+    audio.setVolume(20); // default 0...21
+    audio.connecttoFS(SD_MMC, "1.opus");
+}
+
+void loop() {
     audio.loop();
+    vTaskDelay(1);
+}
+````
+
+## public methods
+
+**pauseResume**
+````c++
+bool pauseResume();
+````
+stops at the current position or continues playback
+___
+**connecttohost**
+````c++
+bool connecttohost(const char* host, const char* user, const char* pwd);
+````
+_host_ contains the target URL
+optional: _user_ and _pwd_ for access authorization
+___
+**connecttoFS**
+````c++
+bool connecttoFS(fs::FS& fs, const char* path, int32_t fileStartTime);
+````
+_fs_ is the audio source, e.g. SD, SD_MMC, SPIFFS...
+_fileStartTime_ is the start time in seconds (only works if the audio file contains the bitrate, which is the case for all newer files)
+___
+**connecttospeech**
+````c++
+bool connecttospeech(const char* speech, const char* lang);
+````
+_speech_ is the text to be read out
+_lang_ is the language, like "en" or "de"
+GoogleTTS is used for speech output
+___
+**openai_speech**
+````c++
+bool openai_speech(const String& api_key, const String& model, const String& input, const String& instructions, const String& voice, const String& response_format, const String& speed);
+````
+can only be used if there is an _api_key_ purchased through a subscription
+https://developers.openai.com/api/docs/guides/text-to-speech
+___
+**setConnectionTimeout**
+````c++
+void setConnectionTimeout(uint16_t timeout_ms, uint16_t timeout_ms_ssl);
+````
+is the time to wait for the host's response.
+_timeout_ms_ for unencrypted connections
+_timeout_ms_ssl_ for encrypted connections
+___
+**setAudioPlayTime**
+````c++
+bool setAudioPlayTime(uint16_t sec);
+````
+only for audio files, jumps to the time position given in _sec_
+___
+**setTimeOffset**
+````c++
+bool setTimeOffset(int sec);
+````
+Jumps forward or backward from the current position by the amount specified in _sec_, only for audio files
+___
+**setPinout**
+````c++
+bool setPinout(uint8_t BCLK, uint8_t LRC, uint8_t DOUT, int8_t MCLK = I2S_GPIO_UNUSED);
+````
+specifies the GPIOs to which the DAC is connected.
+DOUT of the ESP32 is DIN of the DAC.
+Depending on the DAC used, 3 wires are required, often BCLK, LRC, DOUT (PCM5202A, PT8221) or MCLK, LRS, DOUT (CS4344)
+___
+**isRunning**
+````c++
+bool isRunning();
+````
+true if audio is playing, otherwise false
+___
+**loop**
+````c++
+void loop();
+````
+Must be placed in the Arduino loop and supplies the audio object with computing time.
+There must be at least one vTaskDelay(1) between two loops so that other tasks can be started!
+___
+**stopSong**
+````c++
+uint32_t stopSong();
+````
+Stops playback and returns the current audio position in seconds.
+___
+**forceMono**
+````c++
+void forceMono(bool m);
+````
+May be useful if there is only one channel.
+The average of the sum signal of both channels is formed.
+___
+**setBalance**
+````c++
+void setBalance(float balance);
+````
+Valid values are -16.0 ... +16.0
+The following applies -16...0 -> gain left channel -16dB...0 and 0...+16 -> gain right channel 0...-16dB
+___
+**setVolumeSteps**
+````c++
+void setVolumeSteps(uint8_t steps);
+````
+The default value is 21.
+Some libraries for DACs with I2C control require other values, for example 64 or 100.
+Valid values can be between 21 and 255.
+___
+**getVolumeSteps**
+````c++
+uint8_t getVolumeSteps();
+````
+Is simply the return value of the set steps.
+____
+**setVolume**
+````c++
+void setVolume(uint8_t vol);
+````
+The value can be between 0 and the set VolumeSteps.
+___
+**getVolume**
+````c++
+uint8_t getVolume();
+````
+Returns the value set in setVolume();
+___
+**setMute**
+````c++
+void setMute(bool mute);
+````
+Mutes the output, does not change the volume value
+___
+**getMute**
+````c++
+bool getMute();
+````
+Mute return value
+___
+**getI2sPort**
+````c++
+uint8_t getI2sPort();
+````
+The ESP32 has two I2S ports. By default, port 0 is used, but can be set when creating the audio object `Audio audio(1);` This may be necessary if port 0 is occupied by another device (e.g. microphone)
+___
+**getFileSize**
+````c++
+uint32_t getFileSize();
+````
+Returns the size of the audio file regardless of the source.
+___
+**getSampleRate**
+````c++
+uint32_t getSampleRate();
+````
+The return value is the sample rate determined by the decoder, common values ​​are 22.05KHz, 44.1KHz and 48KHz
+___
+**getBitsPerSample**
+````c++
+uint8_t getBitsPerSample();
+````
+is for mp3, vorbis, aac, opus, always 16,
+for flac 16 or 24
+for wav 8, 16, 24 or 32
+___
+**getChannels**
+````c++
+uint8_t getChannels();
+````
+can be 1 or 2.
+___
+**getBitRate**
+````c++
+uint32_t getBitRate();
+````
+Reads the sample rate from the audio data and returns it. If this is not possible, the sample rate is calculated from the current file. This can take a few seconds.
+___
+**getAudioFileDuration**
+````c++
+uint32_t getAudioFileDuration();
+````
+This is the total playing time of the audio file - it is calculated from its length and the bit rate.
+___
+**getAudioFilePosition**
+````c++
+uint32_t getAudioFilePosition();
+````
+This is the current position of the read pointer on the file, regardless of whether the audio data comes from a local storage medium or from the network.
+__
+**setAudioFilePosition**
+````c++
+bool setAudioFilePosition(uint32_t pos);
+````
+Moves the read pointer to the specified position. This is only possible if the file is already playing.
+Only returns true if _pos_ is within the audio block
+___
+**getVUlevel**
+````c++
+uint16_t getVUlevel();
+````
+Can be used to control a VU meter. The values ​​per channel are between 0...255.
+````c++
+uint16_t vu = getVUlevel();
+uint8_t left = vu >> 8;
+uint8_t right = vu & 0x00FF;
+````
+____
+**inBufferFilled**
+````c++
+uint32_t         inBufferFilled();
+````
+returns the number of stored bytes in the inputbuffer
+___
+**inBufferFree**
+````c++
+uint32_t inBufferFree();
+````
+returns the number of free bytes in the inputbuffer
+___
+**getInBufferSize**
+````c++
+uint32_t getInBufferSize();
+````
+returns the size of the inputbuffer in bytes
+___
+**inBufferStatus**
+````c++
+void inBufferStatus();
+````
+Writes the current status of the buffer to the serial terminal.
+````
+filled 77322, free 578028
+writeSpace 65535, readSpace 65535
+writePtr 473976, readPtr 396654
+isEmpty 0, isFull 0
+````
+___
+**setTone**
+````c++
+void setTone(float gainLowPass, float gainBandPass, float gainHighPass);
+````
+Equalizer: the values ​​can be between -12dB and +12dB.
+The working frequencies are:
+LP 500Hz
+BP 1800Hz
+HP 6000Hz
+___
+**setI2SCommFMT_LSB**
+````c++
+void setI2SCommFMT_LSB(bool commFMT);
+````
+false: I2S communication format is by default I2S_COMM_FORMAT_I2S_MSB, right->left (AC101, PCM5102A)
+true:  changed to I2S_COMM_FORMAT_I2S_LSB for some DACs (PT8211), Japanese or called LSBJ (Least Significant Bit Justified) format
+___
+**getCodec**
+````c++
+int getCodec():
+````
+Return values: 0 NONE, 1 WAV, 2 MP3, 3 AAC, 4 M4A, 5 FLAC, 7 OPUS, 9 VORBIS
+___
+**getCodecname**
+````c++
+const char* getCodecname();
+````
+Example:
+````c++
+printf("%s" getCodecname());
+````
+___
+**getVersion**
+````c++
+const char* getVersion();
+````
+Returns the current version of the audioI2S library.
+___
+
+
+## events
+````c++
+void my_audio_info(Audio::msg_t m) {
+    switch(m.e){
+        case Audio::evt_info:           Serial.printf("info: ....... %s\n", m.msg); break;
+        case Audio::evt_eof:            Serial.printf("end of file:  %s\n", m.msg); break;
+        case Audio::evt_bitrate:        Serial.printf("bitrate: .... %s\n", m.msg); break; // icy-bitrate or bitrate from metadata
+        case Audio::evt_icyurl:         Serial.printf("icy URL: .... %s\n", m.msg); break;
+        case Audio::evt_id3data:        Serial.printf("ID3 data: ... %s\n", m.msg); break; // id3-data or metadata
+        case Audio::evt_lasthost:       Serial.printf("last URL: ... %s\n", m.msg); break;
+        case Audio::evt_name:           Serial.printf("station name: %s\n", m.msg); break; // station name or icy-name
+        case Audio::evt_streamtitle:    Serial.printf("stream title: %s\n", m.msg); break;
+        case Audio::evt_icylogo:        Serial.printf("icy logo: ... %s\n", m.msg); break;
+        case Audio::evt_icydescription: Serial.printf("icy descr: .. %s\n", m.msg); break;
+        case Audio::evt_image: for(int i = 0; i < m.vec.size(); i += 2){
+                                        Serial.printf("cover image:  segment %02i, pos %07lu, len %05lu\n", i / 2, m.vec[i], m.vec[i + 1]);} break; // APIC
+        case Audio::evt_lyrics:         Serial.printf("sync lyrics:  %s\n", m.msg); break;
+        case Audio::evt_log   :         Serial.printf("audio_logs:   %s\n", m.msg); break;
+        default:                        Serial.printf("message:..... %s\n", m.msg); break;
+    }
+}
+````
+**The detailed output could look like this:**
+
+````
+info: ....... Reading file: "/1.opus"
+audio_logs:   Audio.cpp:6153 rangeStart: 6153, audioFileSize: 2365542, len: 2431078, 65535
+info: ....... OPUSDecoder has been initialized
+info: ....... stream ready
+info: ....... syncword found at pos 0
+ID3 data: ... Title: Non, je ne regrette rien
+ID3 data: ... Album: Édith Piaf
+ID3 data: ... Album: Platinum Collection
+ID3 data: ... Date: 2007-08-17
+ID3 data: ... Artist: Édith Piaf
+ID3 data: ... Track number/Position in set: 7
+ID3 data: ... Genre: French
+ID3 data: ... Comments: Romantic (Songs-DB_Occasion_album)
+ID3 data: ... Comments: Female Vocalist (Songs-DB_Custom2_album)
+ID3 data: ... Comments: Paris (Songs-DB_Custom3_album)
+stream title: Non, je ne regrette rien - Édith Piaf - Piaf, Édith - Édith Piaf
+cover image:  segment 00, pos 0005232, len 03061
+cover image:  segment 01, pos 0008336, len 04080
+cover image:  segment 02, pos 0012459, len 04080
+cover image:  segment 03, pos 0016582, len 04080
+cover image:  segment 04, pos 0020705, len 04080
+cover image:  segment 05, pos 0024828, len 04080
+cover image:  segment 06, pos 0028951, len 02403
+info: ....... Opus Mode: SILK_ONLY
+info: ....... AudioDataStart: 33031
+bitrate: .... 136059
+info: ....... Duration (s): 141
+info: ....... Bitrate (b/s): 136059
+info: ....... Channels: 2
+info: ....... SampleRate (Hz): 48000
+info: ....... BitsPerSample: 16
+info: ....... Opus Mode: CELT_ONLY
+info: ....... Closing audio file "1.opus"
+info: ....... OPUSDecoder has been destroyed
+end of file:  1.opus
+````
+_ID3 data:_ are comments that are read from the metadata of the file or stream. Artist and Title are commonly used.
+_cover image:_ are embedded images. These images can be present in one piece or in fragments. Fragments occur when the images are larger than an OGG block. An audio file can contain several images.
+_evt_ lyrics:_ The metadata can contain “synchronized lyrics”, e.g. for karaoke. This event will be triggered at the times specified in the lyrics.
+
+The events are "function calls" and may not directly call methods of the audio object.
+
+````c++
+bool eof = false;
+void my_audio_info(Audio::msg_t m) {
+    switch(m.e){
+        case Audio::evt_eof:            Serial.printf("end of file:  %s\n", m.msg);
+                                        eof = true;
+                                        break;
+    }
 }
 
-void audio_info(const char *info){
-    Serial.print("info        "); Serial.println(info);
+void loop() {
+    audio.loop();
+    vTaskDelay(1);
+    if(eof){
+        eof = false
+        // do someting e.g. audio.connecttoFS(SD_MMC, "next_file.mp3");
+    }
 }
-```
-
-The output in the serial monitor:
-
->```
->rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
->configsip: 0, SPIWP:0xee
->clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
->mode:DIO, clock div:1
->load:0x3fff0018,len:4
->load:0x3fff001c,len:1216
->ho 0 tail 12 room 4
->load:0x40078000,len:10944
->load:0x40080400,len:6388
->entry 0x400806b4
->info        PSRAM not found, inputBufferSize = 6399 bytes
->info        buffers freed, free Heap: 228148 bytes
->info        Connect to new host: "http://s1.knixx.fm/dein_webradio_64.aac"
->info        Connect to "s1.knixx.fm" on port 80, extension "/dein_webradio_64.aac"
->info        Connected to server
->info        Server: nginx/1.14.2
->info        audio/aac seen.
->info        format is aac
->info        AACDecoder has been initialized, free Heap: 199916 bytes
->info        chunked data transfer
->info        Connection: close
->info        ice-audio-info: channels=2;samplerate=44100;bitrate=64
->info        icy-description: Wir spielen Musik von den 60ern bis Heute! Und immer um halb aktuelle Country-Music.
->info        icy-genre: variety,pop,oldies,country
->info        icy-name: knixx.fm - Dein Webradio. / 64 kbp/s aac+
->info        icy-pub: 1
->info        icy-url: https://knixx.fm
->info        Cache-Control: no-cache, no-store
->info        Access-Control-Allow-Origin: *
->info        Access-Control-Allow-Headers: Origin, Accept, X-Requested-With, Content-Type
->info        Access-Control-Allow-Methods: GET, OPTIONS, HEAD
->info        Expires: Mon, 26 Jul 1997 05:00:00 GMT
->info        X-Frame-Options: SAMEORIGIN
->info        X-Content-Type-Options: nosniff
->info        Switch to DATA, bitrate is 64000, metaint is 4096
->info        inputbuffer is being filled
->info        StreamTitle="Michael Bolton - Soul Provider -- 1989"
->info        stream ready
->info        buffer filled in 7 ms
->info        syncword found at pos 0
->info        AAC Channels=1
->info        AAC SampleRate=22050
->info        AAC BitsPerSample=16
->info        AAC Bitrate=64000
->info        StreamTitle="Symbol - The Most Beautiful Girl In The World -- 1994"
->```
->
-
-building it on a breadboard:
-
-![Simple_Project](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/minimal.JPG)
-
-the schematic:
-
-![Simple_Project Schematic](https://github.com/schreibfaul1/ESP32-audioI2S/blob/master/additional_info/ESP32_I2S_PCM5102A_ONLY.JPG)
-
-***
+````
