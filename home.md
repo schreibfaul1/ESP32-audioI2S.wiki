@@ -194,6 +194,13 @@ void forceMono(bool m);
 May be useful if there is only one channel.
 The average of the sum signal of both channels is formed.
 ___
+**setOutput48KHz**
+````c++
+void setOutput48KHz(bool f48);
+````
+Some devices connected to the I2S output expect a sample rate of 48 kHz.
+For all other devices, there is no advantage in setting this.
+___ 
 **setBalance**
 ````c++
 void setBalance(float balance);
