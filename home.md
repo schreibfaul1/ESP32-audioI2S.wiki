@@ -483,3 +483,44 @@ void loop() {
     }
 }
 ````
+
+___
+**audio_process_i2s**
+````c++
+void audio_process_i2s(int32_t* outBuff, int16_t validSamples, bool* continueI2S){
+    outBuff[0] // sample 0 left
+    outBuff[1] // sample 0 right
+    outBuff[2] // sample 1 left
+    outBuff[3] // sample 1 right
+    outBuff[4] // sample 2 left
+    outBuff[5] // sample 2 right
+    ...
+}
+````
+Here, the samples can be further processed before they are transferred to the I2S DMA.
+This can be used for a BT transmitter, for example.
+
+````c++
+void audio_process_i2s(int32_t* outBuff, int16_t validSamples, bool* continueI2S) {
+    int16_t* buff16 = reinterpret_cast<int16_t*>(outBuff);
+    buff16[0] // sample 0 left LSB
+    buff16[1] // sample 0 left MSB
+    buff16[2] // sample 0 right LSB
+    buff16[3] // sample 0 right MSB
+    buff16[4] // sample 1 left LSB
+    buff16[5] // sample 1 left MSB
+    ...
+}
+````
+___
+**audio_process_raw_samples**
+````c++
+void audio_process_raw_samples(int32_t* outBuff, int16_t validSamples) {
+    ....
+}
+````
+same as `audio_process_i2s()`
+only before volume and equalizer
+suitable for a recorder function
+
+___
