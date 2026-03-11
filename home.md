@@ -227,6 +227,19 @@ ____
 void setVolume(uint8_t vol);
 ````
 The value can be between 0 and the set VolumeSteps.
+
+<br>
+
+|Volume	|   dB     |
+|-------|----------|
+| 0	| mute     |
+| 64	| ≈ −40 dB |
+| 128	| ≈ −16 dB |
+| 192	| ≈ −5 dB  |
+| 255	| 0 dB     |
+
+_applies to 255 volume steps_
+<br>
 ___
 **getVolume**
 ````c++
