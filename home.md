@@ -524,3 +524,32 @@ only before volume and equalizer
 suitable for a recorder function
 
 ___
+## properties
+These values are preset:
+````c++
+    .settings.DMA_DESC_NUM = 32;        // number of I2S DMA buffer
+    .settings.DMA_FRAME_NUM = 256;      // number of frames in one DMA buffer
+    .settings.FREQ_LS_HZ = 500;         // IIR Filter, lowshelf
+    .settings.FREQ_PEAK_HZ = 1800;      // IIR Filter, peakingEQ
+    .settings.FREQ_HS_HZ = 6000;        // IIR Filter, highshelf
+    .settings.QUALITY_SLOPE = 0.707;    // Quality (all shelfes)
+    .settings.PEAK_HOLD_SAMPLES = 2000; // VU_meter, (2000) ca. 20 ms @ 48 kHz
+    .settings.PEAK_RELEASE = 1;         // VU_meter, Fall rate
+````
+They can be changed before `setPinout()`, for example:
+````c++
+Audio audio;
+setup(){
+    ...
+    audio.settings.DMA_DESC_NUM = 16;
+    audio.setPinout(I2S_BCLK, I2S_LRC, I2S_DOUT, I2S_MCLK);
+    ...
+}
+````
+___
+
+
+
+
+
+
