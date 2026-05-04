@@ -395,7 +395,17 @@ const char* getVersion();
 ````
 Returns the current version of the audioI2S library.
 ___
-
+**setVolumeCurve**
+In some designs, the built-in volume curve is not the best choice. In such cases, you can insert your own curve, either
+as a formula or as a table.
+````c++
+audio.setVolumeCurve([](float t) {
+    return -60.0f + 60.0f * t * t;
+});
+````
+``setVolumeCurve`` must be called before it is used for the first time, e.g. in ``setup()``
+Return value should be between -60.0f[dB] ... 0.0f[dB]
+___
 
 ## events
 ````c++
