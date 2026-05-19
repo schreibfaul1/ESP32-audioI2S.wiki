@@ -194,12 +194,20 @@ void forceMono(bool m);
 May be useful if there is only one channel.
 The average of the sum signal of both channels is formed.
 ___
-**setOutput48KHz**
+**setOutputSampleRate**
 ````c++
-void setOutput48KHz(bool f48);
+void setOutputSampleRate(OutputSR_t sr);
+
+audio.setOutputSampleRate(Audio::SR_ORIGIN); // sr is always the source-sr
+audio.setOutputSampleRate(Audio::SR_44100);
+audio.setOutputSampleRate(Audio::SR_48000);
 ````
-Some devices connected to the I2S output expect a sample rate of 48 kHz.
+Some devices connected to the I2S output expect a sample rate of 44.1KHz or 48kHz.
 For all other devices, there is no advantage in setting this.
+
+
+
+
 ___ 
 **setBalance**
 ````c++
