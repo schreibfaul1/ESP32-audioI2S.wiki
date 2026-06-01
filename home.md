@@ -553,6 +553,9 @@ These values are preset:
     .settings.QUALITY_SLOPE = 0.707;    // Quality (all shelfes)
     .settings.PEAK_HOLD_SAMPLES = 2000; // VU_meter, (2000) ca. 20 ms @ 48 kHz
     .settings.PEAK_RELEASE = 1;         // VU_meter, Fall rate
+    .settings.VU_LEVEL = true;          // true: vu meter is enabled
+    .settings.IIR_FILTER = true;        // true: IIR filter (highshelf, bandpass, lowshelf) are enabled
+    .settings.VOL_FADING_SPEED = 50.0;  // mute, volume fading 1.0f (fast) ... 100.0f (slow)
 ````
 They can be changed before `setPinout()`, for example:
 ````c++
