@@ -316,7 +316,7 @@ ___
 uint32_t getAudioFilePosition();
 ````
 This is the current position of the read pointer on the file, regardless of whether the audio data comes from a local storage medium or from the network.
-__
+___
 **setAudioFilePosition**
 ````c++
 bool setAudioFilePosition(uint32_t pos);
@@ -324,17 +324,6 @@ bool setAudioFilePosition(uint32_t pos);
 Moves the read pointer to the specified position. This is only possible if the file is already playing.
 Only returns true if _pos_ is within the audio block
 ___
-**getVUlevel**
-````c++
-uint16_t getVUlevel();
-````
-Can be used to control a VU meter. The values ​​per channel are between 0...255.
-````c++
-uint16_t vu = getVUlevel();
-uint8_t left = vu >> 8;
-uint8_t right = vu & 0x00FF;
-````
-____
 **inBufferFilled**
 ````c++
 uint32_t         inBufferFilled();
