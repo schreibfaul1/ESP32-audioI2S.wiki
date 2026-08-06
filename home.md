@@ -542,6 +542,35 @@ only before volume and equalizer
 suitable for a recorder function
 
 ___
+**vu meter**
+````c++
+audio.settings.VU_LEVEL = true;
+std::vector<uint32_t> vu; // l, r, peak_l, peak_r
+
+void my_audio_info(Audio::msg_t m) {
+    switch (m.e) {
+        case Audio::evt_vu:
+            vu = m.vec1;
+            break;
+	}
+}
+````
+___
+**spectrum**
+````c++
+audio.settings.SPECTRUM = true;
+std::vector<uint32_t> sp, peak_sp;
+
+void my_audio_info(Audio::msg_t m) {
+    switch (m.e) {
+        case Audio::evt_spectrum:
+            sp = m.vec1;
+			peak_sp = m.vec2;
+            break;
+	}
+}
+````
+___
 ## properties
 These values are preset:
 ````c++
