@@ -545,17 +545,18 @@ ___
 ## properties
 These values are preset:
 ````c++
-    .settings.DMA_DESC_NUM = 32;        // number of I2S DMA buffer
-    .settings.DMA_FRAME_NUM = 256;      // number of frames in one DMA buffer
-    .settings.FREQ_LS_HZ = 500;         // IIR Filter, lowshelf
-    .settings.FREQ_PEAK_HZ = 1800;      // IIR Filter, peakingEQ
-    .settings.FREQ_HS_HZ = 6000;        // IIR Filter, highshelf
-    .settings.QUALITY_SLOPE = 0.707;    // Quality (all shelfes)
-    .settings.PEAK_HOLD_SAMPLES = 2000; // VU_meter, (2000) ca. 20 ms @ 48 kHz
-    .settings.PEAK_RELEASE = 1;         // VU_meter, Fall rate
-    .settings.VU_LEVEL = true;          // true: vu meter is enabled
-    .settings.IIR_FILTER = true;        // true: IIR filter (highshelf, bandpass, lowshelf) are enabled
-    .settings.VOL_FADING_SPEED = 50.0;  // mute, volume fading 1.0f (fast) ... 100.0f (slow)
+    .settings.DMA_DESC_NUM = 16;                // number of I2S DMA buffer
+    .settings.DMA_FRAME_NUM = 256;              // number of frames in one DMA buffer
+    .settings.FREQ_LS_HZ = 500;                 // IIR Filter, lowshelf
+    .settings.FREQ_PEAK_HZ = 1800;              // IIR Filter, peakingEQ
+    .settings.FREQ_HS_HZ = 6000;                // IIR Filter, highshelf
+    .settings.QUALITY_SLOPE = 0.707;            // Quality (all shelfes)
+    .settings.VU_LEVEL = false;                 // true: vu meter is enabled
+    .settings.IIR_FILTER = true;                // true: IIR filter (highshelf, bandpass, lowshelf) are enabled
+    .settings.SPECTRUM = false;                 // true: spectrum analyzer is enabled
+    .settings.VOLUME_CONTROL = true;            // true: volume and balance control is enabled
+    .settings.VOL_FADING_SPEED = 50.0;          // mute, volume fading 1.0f (fast) ... 100.0f (slow)
+    .settings.BUFFER_TRESHOLD_HLS = UINT16_MAX; // Level at which the HLS-TS stream starts and is reloaded
 ````
 They can be changed before `setPinout()`, for example:
 ````c++
