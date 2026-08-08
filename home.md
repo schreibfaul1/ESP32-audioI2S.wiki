@@ -546,7 +546,8 @@ void my_audio_info(Audio::msg_t m) {
 ````
 <img width="117" height="31" alt="image" src="https://github.com/user-attachments/assets/0b347f56-939e-43de-aa92-8bb0b69d625e" />
 
-callback every 50ms <br>
+Callback cycle: (i2s_dma_desc_num * i2s_dma_frame_num) / (2 *sample_rate) <br>
+e.g.  `(16 * 256) / (2 * 44100Hz) ~ 46.4ms`  <br>
 Range of values: [left, right, peak_left, peak_right] uint8_t 
 
 ___
@@ -566,7 +567,8 @@ void my_audio_info(Audio::msg_t m) {
 ````
 <img width="125" height="117" alt="image" src="https://github.com/user-attachments/assets/61b22c69-c7ca-4148-af95-491e10caae4f" />
 
-callback every 100ms <br>
+Callback cycle: (i2s_dma_desc_num * i2s_dma_frame_num) / (2 *sample_rate) <br>
+e.g.  `(16 * 256) / (2 * 44100Hz) ~ 46.4ms`  <br>
 Range of values: [15 bands, 15 peak bands] uint8_t
 
 ___
