@@ -2,7 +2,7 @@
 
 
 This library decodes the most popular audio formats such as wav, mp3, aac, m4a, opus, flac and vorbis.
-The ESP32, ESP32-S3 and ESP32-P4 can be used. PSRAM (minimum 2MB) is required. An external DAC is also required. DACs tested are PCM5102A, CS4344, PT8211 and MAX98357A. Other working I2C controlled DACS are AC101, ES8311, ES8388 and ES9083. The I2C Dacs require an additional library, which can be found in the "examples" folder.
+The **ESP32-S3** ,**ESP32-P4** or **ESP32-S31** can be used. Due to its lack of performance, the ESP32 has limited applicability for audio. PSRAM (minimum 2MB) is required. An external DAC is also required. DACs tested are PCM5102A, CS4344, PT8211 and MAX98357A. Other working I2C controlled DACS are AC101, ES8311, ES8388 and ES9083. The I2C Dacs require an additional library, which can be found in the "examples" folder.
 The audio source can be WiFi, SD, SD_MMC, SPIFFS or FFat.
 Ethernet is possible with an adapter (IP101, W5500, W32-ETH01), templates are also in the "examples" folder.
 Playlists like pls, m3u, asx, m3u8 are recognized and played.
@@ -529,7 +529,6 @@ void audio_process_raw_samples(int32_t* outBuff, int16_t validSamples) {
 same as `audio_process_i2s()`
 only before volume and equalizer
 suitable for a recorder function
-
 ___
 **vu meter**
 ````c++
@@ -575,18 +574,32 @@ ___
 ## properties
 These values are preset:
 ````c++
-    .settings.DMA_DESC_NUM = 16;                // number of I2S DMA buffer
-    .settings.DMA_FRAME_NUM = 256;              // number of frames in one DMA buffer
-    .settings.FREQ_LS_HZ = 500;                 // IIR Filter, lowshelf
-    .settings.FREQ_PEAK_HZ = 1800;              // IIR Filter, peakingEQ
-    .settings.FREQ_HS_HZ = 6000;                // IIR Filter, highshelf
-    .settings.QUALITY_SLOPE = 0.707;            // Quality (all shelfes)
-    .settings.VU_LEVEL = false;                 // true: vu meter is enabled
-    .settings.IIR_FILTER = true;                // true: IIR filter (highshelf, bandpass, lowshelf) are enabled
-    .settings.SPECTRUM = false;                 // true: spectrum analyzer is enabled
-    .settings.VOLUME_CONTROL = true;            // true: volume and balance control is enabled
-    .settings.VOL_FADING_SPEED = 50.0;          // mute, volume fading 1.0f (fast) ... 100.0f (slow)
-    .settings.BUFFER_TRESHOLD_HLS = UINT16_MAX; // Level at which the HLS-TS stream starts and is reloaded
+        uint16_t     DMA_DESC_NUM = 16;                // i2s - dma;  number of I2S DMA buffer
+        uint16_t     DMA_FRAME_NUM = 256;              // i2s - dma;  number of frames in one DMA buffer
+        uint16_t     FREQ_LS_HZ = 500;                 // IIR Filter: lowshelf
+        uint16_t     FREQ_PEAK_HZ = 1800;              // IIR Filter: peakingEQ
+        uint16_t     FREQ_HS_HZ = 6000;                // IIR Filter: highshelf
+        float        QUALITY_SLOPE = 0.707;            // IIR Filter: quality (all shelfes)
+        bool         IIR_FILTER = true;                // IIR Filter: true -> IIR filter (highshelf, bandpass, lowshelf) are enabled
+        uint8_t      VU_BARS_ATTACK_STEP = 200;        // vu-meter:   bars rising steps
+        uint8_t      VU_BARS_RELEASE_STEP = 30;        // vu-meter:   bars falling steps
+        uint8_t      VU_BARS_HOLD_CYCLES = 1;          // vu-meter:   bars hold_cycles
+        uint8_t      VU_PEAK_ATTACK_STEP = 200;        // vu-meter:   peak rising steps
+        uint8_t      VU_PEAK_RELEASE_STEP = 10;        // vu-meter:   peak falling steps
+        uint8_t      VU_PEAK_HOLD_CYCLES = 2;          // vu-meter:   peak hold_cycles
+        bool         VU_LEVEL = false;                 // vu-meter:   true -> vu meter is enabled
+        uint8_t      SP_BARS_ATTACK_STEP = 100;        // spectrum:   bars rising steps
+        uint8_t      SP_BARS_RELEASE_STEP = 20;        // spectrum:   bars falling steps
+        uint8_t      SP_BARS_HOLD_CYCLES = 1;          // spectrum:   bars hold_cycles
+        uint8_t      SP_PEAK_ATTACK_STEP = 200;        // spectrum:   peak rising steps
+        uint8_t      SP_PEAK_RELEASE_STEP = 10;        // spectrum:   peak falling steps
+        uint8_t      SP_PEAK_HOLD_CYCLES = 2;          // spectrum:   peak hold_cycles
+        bool         SPECTRUM = false;                 // true: spectrum analyzer is enabled
+        bool         VOLUME_CONTROL = true;            // true: volume and balance control is enabled
+        bool         ANTI_AUTOMUTE = false;            // deactivate DAC Zero-Data-Detect-Mechanism, e.g. PCM510xA (after 1025 LRCKs with zero I2S)
+        float        VOL_FADING_SPEED = 50.0;          // mute, volume fading 1.0f (fast) ... 100.0f (slow)
+        uint32_t     BUFFER_TRESHOLD_HLS = UINT16_MAX; // Level at which the HLS-TS stream starts and is reloaded
+        bool         BT_SOURCE = false;                // activate Bluetooth source (only ESP32_S31)
 ````
 They can be changed before `setPinout()`, for example:
 ````c++
@@ -598,6 +611,19 @@ setup(){
     ...
 }
 ````
+___
+**ANTI_AUTOMUTE**
+DACs of the PCM510xA family mute their analog output when they receive digital silence. According to the datasheet (TI SLAS859C, section 9.3.2.3), the device “counts zero data over 1024 LRCKs (21 ms @ 48 kHz) before setting analog mute”, and by default both channels must be zero. When non-zero data returns, the output is un-muted, which can cause an audible click or pop.
+
+This is easy to hit with gapless material, for example a whole album stored as a single file. The silent parts between songs are exact zeros, so the DAC mutes during the gap and un-mutes when the next song starts. The library delivers a continuous, correctly timed stream, but the click is still audible.
+___
+**BT_SOURCE**
+With the ESP32-S31, it is possible to use BT-Classic, where BT_DEV_NANE is the name of the BT device.
+````
+audio.settings.BT_DEV_NANE = "Manhattan"
+audio.settings.BT_SOURCE = true;
+````
+
 ___
 
 
